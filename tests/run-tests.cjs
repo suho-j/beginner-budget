@@ -7735,6 +7735,55 @@ function testPushMarkupServiceWorkerAndSql() {
   assert.ok(pushSource.includes("querySelectorAll('[data-push-control]')"), '푸시 UI는 모든 컨트롤 인스턴스를 함께 렌더링해요');
 }
 
+function loadInstallContext() {
+  const context = { window: {}, console: { ...console, warn() {}, error() {} } };
+  context.window.window = context.window;
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/install.js'), 'utf8'), context, { filename: 'js/install.js' });
+  return context.window;
+}
+
+function testInstallPromptHelpers() {
+  const I = loadInstallContext().BudgetInstall;
+  assert.ok(I, 'BudgetInstall 모듈이 있어야 해요');
+  assert.strictEqual(I.detectPlatform('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15'), 'ios');
+  assert.strictEqual(I.detectPlatform('Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15'), 'ios');
+  assert.strictEqual(I.detectPlatform('Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 Chrome/120.0'), 'android');
+  assert.strictEqual(I.detectPlatform('Mozilla/5.0 (Windows NT 10.0; Win64; x64)'), 'other');
+  assert.strictEqual(I.describeInstallState({ standalone: true, platform: 'android', canPrompt: true }).visible, false,
+    'standalone 실행 중이면 설치 안내를 숨겨요');
+  assert.strictEqual(I.describeInstallState({ installed: true, platform: 'ios' }).visible, false,
+    '설치가 끝나면 설치 안내를 숨겨요');
+  const prompt = I.describeInstallState({ platform: 'android', canPrompt: true });
+  assert.strictEqual(prompt.status, 'prompt');
+  assert.strictEqual(prompt.visible, true);
+  const ios = I.describeInstallState({ platform: 'ios', canPrompt: false });
+  assert.strictEqual(ios.status, 'ios');
+  assert.strictEqual(ios.visible, true);
+  assert.strictEqual(ios.showGuide, true, 'iOS는 공유 메뉴 안내를 보여줘요');
+  const manual = I.describeInstallState({ platform: 'other', canPrompt: false });
+  assert.strictEqual(manual.status, 'manual');
+  assert.strictEqual(manual.visible, true);
+}
+
+function testHomeBalanceTopAndInstallMarkup() {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const homeStart = html.indexOf('id="panel-home"');
+  const balanceAt = html.indexOf('id="account-observed-amount"', homeStart);
+  const reportAt = html.indexOf('id="daily-report-card"', homeStart);
+  assert.ok(homeStart >= 0 && balanceAt > homeStart, '홈에 계좌 잔액 요소가 있어야 해요');
+  assert.ok(reportAt > balanceAt, '계좌 잔액이 오늘의 리포트보다 위에 있어야 해요');
+  assert.ok(html.includes('생활비 계좌 잔액'), '잔액 라벨이 예산 잔액과 헷갈리지 않게 분명해야 해요');
+  assert.ok(html.includes('id="account-observed-at"'), '마지막 확인 시각 요소가 있어야 해요');
+  assert.ok(html.includes('apple-touch-icon'), 'iOS 홈 화면 아이콘 링크가 있어야 해요');
+  assert.ok(html.includes('js/install.js'), 'install.js 스크립트 태그');
+  const settingsStart = html.indexOf('id="panel-settings"');
+  assert.ok(settingsStart >= 0 && html.indexOf('data-install-control', settingsStart) > settingsStart,
+    '설정 탭에 홈 화면 추가 컨트롤이 있어야 해요');
+  const reviewSource = fs.readFileSync(path.join(__dirname, '..', 'js/phone-review-ui.js'), 'utf8');
+  assert.ok(reviewSource.includes('마지막 확인'), '홈 잔액에 마지막 확인 시각을 표시해요');
+}
+
 const tests = [
   testStorageDefaultsAndIgnoresLocalStorage,
   testSaveDoesNotUseLocalStorage,
@@ -7835,7 +7884,9 @@ const tests = [
   testNotificationsDailyReportMatchesBriefingNumbers,
   testNotificationsMarkupAndWiring,
   testPushSubscriptionHelpers,
-  testPushMarkupServiceWorkerAndSql
+  testPushMarkupServiceWorkerAndSql,
+  testInstallPromptHelpers,
+  testHomeBalanceTopAndInstallMarkup
 ];
 
 async function run() {

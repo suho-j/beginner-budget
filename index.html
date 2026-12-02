@@ -6,8 +6,11 @@
   <title>처음 가계부</title>
   <link rel="icon" href="data:,">
   <meta name="theme-color" content="#2457d6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=20261102-pushplace">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css?v=20261202-readability">
 </head>
 <body id="top">
   <a class="skip-link" href="#main-content">본문으로 바로가기</a>
@@ -156,6 +159,12 @@
       <p id="cloud-message" class="message" role="status" aria-live="polite"></p>
     </section>
 
+    <section class="account-overview account-overview-top panel" aria-labelledby="account-overview-title">
+      <div><p class="review-eyebrow">케이뱅크 · 생활비 계좌</p><h2 id="account-overview-title">생활비 계좌 잔액</h2></div>
+      <strong id="account-observed-amount">아직 확인 전</strong>
+      <p id="account-observed-at" class="hint">케이뱅크 알림을 반영하면 마지막 확인 금액을 표시해요.</p>
+    </section>
+
     <section id="daily-report-card" class="panel daily-report" aria-labelledby="daily-report-title" tabindex="-1">
       <div class="section-heading section-heading-spread">
         <h2 id="daily-report-title">오늘의 리포트</h2>
@@ -187,12 +196,6 @@
       </div>
     </section>
 
-    <section class="account-overview panel" aria-labelledby="account-overview-title">
-      <div><p class="review-eyebrow">계좌 하나 · 카테고리로 나누어 쓰기</p><h2 id="account-overview-title">생활비 계좌</h2></div>
-      <strong id="account-observed-amount">아직 확인 전</strong>
-      <p id="account-observed-at" class="hint">케이뱅크 알림을 반영하면 마지막 확인 금액을 표시해요.</p>
-      <p class="hint">실제 돈은 한 계좌에 두고, 아래에서 카테고리별 사용액을 확인하세요.</p>
-    </section>
     <section class="summary-section" aria-labelledby="summary-title">
       <div class="section-heading section-heading-spread">
         <h2 id="summary-title">이번 달 요약</h2>
@@ -466,6 +469,19 @@
       </div>
     </section>
 
+    <section class="panel" aria-labelledby="install-settings-title" data-install-control hidden>
+      <div class="section-heading section-heading-spread">
+        <h2 id="install-settings-title">홈 화면에 추가</h2>
+        <a class="back-to-top" href="#top">위로 ↑</a>
+      </div>
+      <p class="hint">홈 화면에 바로가기를 추가하면 앱처럼 바로 열 수 있어요.</p>
+      <div class="install-actions">
+        <p class="muted" role="status" data-install-status>설치 가능 여부를 확인하고 있어요.</p>
+        <button type="button" class="secondary" data-install-button>홈 화면에 추가</button>
+      </div>
+      <p class="hint" data-install-guide hidden>iPhone Safari에서는 아래 공유 버튼을 누른 뒤 '홈 화면에 추가'를 선택해 주세요. 다른 브라우저에서는 메뉴(⋮)에서 '홈 화면에 추가' 또는 '앱 설치'를 선택하면 돼요.</p>
+    </section>
+
     <section class="panel" aria-labelledby="tools-title">
       <div class="section-heading section-heading-spread">
         <h2 id="tools-title">보기와 데이터 도구</h2>
@@ -541,11 +557,12 @@
   <script src="js/phone-import.js?v=20261026-noredact"></script>
   <script src="js/phone-sync.js?v=20261021-review-deck"></script>
   <script src="js/phone-review.js?v=20261026-noredact"></script>
-  <script src="js/phone-review-ui.js?v=20261101-notifications"></script>
+  <script src="js/phone-review-ui.js?v=20261202-homebalance"></script>
   <script src="js/cashflow-schedule.js?v=20261022"></script>
   <script src="js/cashflow-ui.js?v=20261022-schedule"></script>
   <script src="js/notifications.js?v=20261101-notifications"></script>
   <script src="js/push.js?v=20261102-pushplace"></script>
+  <script src="js/install.js?v=20261202-install"></script>
   <script src="js/app.js?v=20261101-notifications"></script>
 </body>
 </html>

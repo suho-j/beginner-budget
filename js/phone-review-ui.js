@@ -88,7 +88,7 @@
     if(latest){const card=node('div',undefined,'review-balance');card.append(node('strong',model().ACCOUNT),node('span',money(latest.balance_amount)),node('small','최근 알림 기준 · '+time(latest.captured_at)));$('review-balances').append(card);}
     if($('account-observed-amount')){
       $('account-observed-amount').textContent=latest?money(latest.balance_amount):'아직 확인 전';
-      $('account-observed-at').textContent=latest?'잔액 / 출금가능액 · '+time(latest.captured_at):'케이뱅크 알림을 반영하면 마지막 확인 금액을 표시해요.';
+      $('account-observed-at').textContent=latest?'마지막 확인 · '+time(latest.captured_at):'케이뱅크 알림을 반영하면 마지막 확인 금액을 표시해요.';
     }
   }
   function render(){
