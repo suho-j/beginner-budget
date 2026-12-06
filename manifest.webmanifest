@@ -1,6 +1,6 @@
 {
-  "background_color": "#f6f7fb",
-  "description": "입문자용 정적 가계부",
+  "background_color": "#f8f5f1",
+  "description": "매일의 수입·지출과 월 예산을 기록하는 가계부",
   "display": "standalone",
   "icons": [
     {
@@ -33,5 +33,5 @@
   "scope": ".",
   "short_name": "가계부",
   "start_url": ".",
-  "theme_color": "#2457d6"
+  "theme_color": "#f8f5f1"
 }
