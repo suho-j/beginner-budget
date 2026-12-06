@@ -7733,10 +7733,19 @@ function testPushMarkupServiceWorkerAndSql() {
   const pushSource = fs.readFileSync(path.join(__dirname, '..', 'js/push.js'), 'utf8');
   assert.ok(!/VAPID_PRIVATE|privateKey/.test(pushSource), '클라이언트 코드에 개인키가 있으면 안 돼요');
   assert.ok(pushSource.includes("querySelectorAll('[data-push-control]')"), '푸시 UI는 모든 컨트롤 인스턴스를 함께 렌더링해요');
+  assert.ok(pushSource.includes('subscriptionMatchesKey'), 'VAPID 키 불일치 감지 및 재구독 로직이 있어야 해요');
+  assert.ok(pushSource.includes('notifyNewTransaction'), '새 내역 푸시 발송 함수가 있어야 해요');
+  assert.strictEqual(count('data-push-test'), 2, '테스트 알림 버튼 두 곳');
+
+  const appSource = fs.readFileSync(path.join(__dirname, '..', 'js/app.js'), 'utf8');
+  assert.ok(appSource.includes("notifyNewTransaction(result.transaction, { source: 'manual' })"), '직접 거래 추가 시 푸시 발송 연결');
+  assert.ok(appSource.includes("notifyNewTransaction(result.transaction, { source: 'recurring' })"), '반복지출 확정 시 푸시 발송 연결');
+  const reviewUiSource = fs.readFileSync(path.join(__dirname, '..', 'js/phone-review-ui.js'), 'utf8');
+  assert.ok(reviewUiSource.includes("notifyNewTransaction("), '휴대폰 알림 거래 반영 시 푸시 발송 연결');
 }
 
 function loadInstallContext() {
-  const context = { window: {}, console: { ...console, warn() {}, error() {} } };
+  const context = { window: {}, console: { ...console, warn() {}, error() {} }, URL };
   context.window.window = context.window;
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/install.js'), 'utf8'), context, { filename: 'js/install.js' });
@@ -7764,6 +7773,44 @@ function testInstallPromptHelpers() {
   const manual = I.describeInstallState({ platform: 'other', canPrompt: false });
   assert.strictEqual(manual.status, 'manual');
   assert.strictEqual(manual.visible, true);
+
+  // 아이랑픽 스타일 플랫폼 감지 및 설치 안내 모달 헬퍼
+  const iosSafari = I.getInstallPlatform({
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+  });
+  assert.deepStrictEqual(plain(iosSafari), { os: 'ios', browser: 'safari', inApp: false });
+  assert.strictEqual(I.needsCopyRow(iosSafari), false);
+  assert.strictEqual(I.buildInstallSteps(iosSafari).length, 3);
+
+  const iosChrome = I.getInstallPlatform({
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/130.0.0.0 Mobile/15E148 Safari/604.1'
+  });
+  assert.deepStrictEqual(plain(iosChrome), { os: 'ios', browser: 'chromium', inApp: false });
+  assert.strictEqual(I.needsCopyRow(iosChrome), true);
+
+  const kakaoInApp = I.getInstallPlatform({
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 KAKAOTALK/10.9.0'
+  });
+  assert.deepStrictEqual(plain(kakaoInApp), { os: 'android', browser: 'other', inApp: true });
+  assert.strictEqual(I.needsCopyRow(kakaoInApp), true);
+  assert.match(I.buildInstallSteps(kakaoInApp)[0].title, /앱 안의 브라우저/);
+
+  const samsung = I.getInstallPlatform({
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/121.0.0.0 Mobile Safari/537.36'
+  });
+  assert.deepStrictEqual(plain(samsung), { os: 'android', browser: 'samsung', inApp: false });
+  assert.match(I.buildInstallSteps(samsung)[0].title, /삼성 인터넷/);
+
+  assert.strictEqual(I.getInstallUrl('https://ggbook.pages.dev'), 'https://ggbook.pages.dev/');
+  assert.strictEqual(I.getInstallUrl('http://127.0.0.1:8765'), 'http://127.0.0.1:8765/');
+  assert.strictEqual(I.getInstallUrl('http://example.com'), '');
+
+  const dialogPrompt = I.describeDialogState({ isInstalled: false, hasPrompt: true, promptState: 'idle', platform: samsung });
+  assert.strictEqual(dialogPrompt.showPromptButton, true);
+  assert.strictEqual(dialogPrompt.showSteps, false);
+  const dialogInstalled = I.describeDialogState({ isInstalled: true, hasPrompt: false, promptState: 'accepted', platform: samsung });
+  assert.strictEqual(dialogInstalled.closeLabel, '닫기');
+  assert.match(dialogInstalled.statusText, /추가되었어요/);
 }
 
 function testHomeBalanceTopAndInstallMarkup() {
@@ -7777,6 +7824,11 @@ function testHomeBalanceTopAndInstallMarkup() {
   assert.ok(html.includes('id="account-observed-at"'), '마지막 확인 시각 요소가 있어야 해요');
   assert.ok(html.includes('apple-touch-icon'), 'iOS 홈 화면 아이콘 링크가 있어야 해요');
   assert.ok(html.includes('js/install.js'), 'install.js 스크립트 태그');
+  assert.ok(html.includes('id="install-trigger"'), '헤더에 앱으로 쓰기 버튼이 있어야 해요');
+  assert.ok(html.includes('앱으로 쓰기'), '앱으로 쓰기 라벨이 있어야 해요');
+  assert.ok(html.includes('id="install-dialog"'), '설치 안내 모달이 있어야 해요');
+  assert.ok(html.includes('data-install-steps'), '설치 단계 목록 마크업이 있어야 해요');
+  assert.ok(html.includes('data-install-copy-row'), '주소 복사 줄 마크업이 있어야 해요');
   const settingsStart = html.indexOf('id="panel-settings"');
   assert.ok(settingsStart >= 0 && html.indexOf('data-install-control', settingsStart) > settingsStart,
     '설정 탭에 홈 화면 추가 컨트롤이 있어야 해요');

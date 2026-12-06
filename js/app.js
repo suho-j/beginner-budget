@@ -32,6 +32,9 @@
     signedInUser = user || null;
     if (window.BudgetPhoneSync) window.BudgetPhoneSync.setSession(signedInUser, readiness);
     if (window.BudgetPhoneReviewUI) window.BudgetPhoneReviewUI.setSession(signedInUser, readiness);
+    if (readiness === 'ready' && window.BudgetPush && typeof window.BudgetPush.refresh === 'function') {
+      window.BudgetPush.refresh();
+    }
     window.BudgetUI.updateCloudStatus(elements, signedInUser, cloudReadiness);
     syncMutationAvailability();
   }
@@ -295,6 +298,10 @@
     );
     if (!saved) return;
 
+    if (window.BudgetPush && typeof window.BudgetPush.notifyNewTransaction === 'function') {
+      window.BudgetPush.notifyNewTransaction(result.transaction, { source: 'manual' });
+    }
+
     elements.transactionForm.reset();
     elements.dateInput.value = window.BudgetStorage.localDateString();
     elements.typeSelect.value = input.type;
@@ -476,6 +483,9 @@
     const outcome = mutation.value;
     state = window.BudgetStorage.saveState(outcome.state).state;
     render();
+    if (outcome.kind === 'created' && window.BudgetPush && typeof window.BudgetPush.notifyNewTransaction === 'function') {
+      window.BudgetPush.notifyNewTransaction(result.transaction, { source: 'recurring' });
+    }
     window.BudgetUI.closeRecurringConfirmDialog(elements, { reason: 'saved' });
     const successMessage = outcome.kind === 'already-recorded'
       ? '이미 기록된 항목이에요. 최신 내용을 다시 불러와 주세요.'

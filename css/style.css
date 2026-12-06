@@ -804,10 +804,21 @@ body:has(#tab-review[aria-selected="true"]) .site-header .eyebrow { display:none
 .review-category-balance { grid-column:1 / -1; margin:0; font-size:.75rem; color:var(--muted); }
 
 /* 알림 (2026-11-01) */
-.header-actions { display:flex; gap:.5rem; align-items:start; }
+.header-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.45rem; align-items:center; }
+.install-trigger {
+  display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; gap:6px;
+  min-width:44px; min-height:44px; padding:8px 11px;
+  border:1px solid rgba(255,255,255,.45); border-radius:10px;
+  background:rgba(255,255,255,.14); color:#fff;
+  font-size:12px; font-weight:650; line-height:1.3; white-space:nowrap;
+}
+.install-trigger[hidden] { display:none; }
+.install-trigger > svg { width:18px; height:18px; flex-shrink:0; }
+.install-trigger:hover, .install-trigger:focus-visible { background:rgba(255,255,255,.24); }
+.install-trigger:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 .header-notification {
-  position:relative; min-height:34px; min-width:42px;
-  border:1px solid rgba(255,255,255,.45); border-radius:999px;
+  position:relative; min-height:44px; min-width:44px;
+  border:1px solid rgba(255,255,255,.45); border-radius:10px;
   padding:.4rem .6rem; background:rgba(255,255,255,.14); color:#fff; font-size:.95rem;
 }
 .header-notification:hover, .header-notification:focus-visible { background:rgba(255,255,255,.24); }
@@ -844,8 +855,111 @@ body:has(#tab-review[aria-selected="true"]) .site-header .eyebrow { display:none
 .notification-banner[hidden] { display:none; }
 .notification-push {
   border-top:1px solid var(--border); padding-top:.6rem;
-  display:flex; flex-wrap:wrap; gap:.4rem .75rem; align-items:center; justify-content:space-between;
+  display:flex; flex-wrap:wrap; gap:.45rem .75rem; align-items:center; justify-content:space-between;
 }
 .notification-push p { margin:0; flex:1 1 12rem; }
+.notification-push-actions { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; }
+.notification-push-actions [hidden] { display:none; }
+
+/* 아이랑픽 스타일 PWA 설치 안내 모달 (2026-12-06) */
+.install-dialog {
+  width:min(420px, calc(100% - 2rem));
+  max-height:calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  padding:0;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:var(--panel);
+  color:var(--text);
+  box-shadow:0 20px 50px rgba(23, 32, 51, .22);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.install-dialog::backdrop { background:rgba(15, 23, 42, .52); }
+.install-dialog-surface { display:grid; gap:16px; padding:24px; }
+.install-dialog-heading { position:relative; display:grid; gap:8px; }
+.install-dialog-heading h2 {
+  margin:0; padding-right:44px;
+  color:var(--primary-dark); font-size:22px; font-weight:750;
+  line-height:1.4; letter-spacing:-.025em; word-break:keep-all; overflow-wrap:anywhere;
+}
+.install-close-icon {
+  position:absolute; top:-6px; right:-6px;
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:44px; min-height:44px; padding:0;
+  border:1px solid transparent; border-radius:10px;
+  background:transparent; color:var(--muted);
+}
+.install-close-icon:hover, .install-close-icon:focus-visible { background:#eef2ff; color:var(--primary-dark); }
+.install-banner {
+  display:flex; align-items:center; gap:14px;
+  padding:14px 16px; border:1px solid #d8e1f4; border-radius:12px;
+  background:linear-gradient(135deg, #f3f6ff, #eef2ff);
+}
+.install-banner-icon {
+  width:56px; height:56px; border-radius:14px; flex-shrink:0;
+  box-shadow:0 4px 12px rgba(23, 60, 153, .16);
+}
+.install-banner-copy { display:grid; gap:2px; min-width:0; }
+.install-banner-copy strong { color:var(--primary-dark); font-size:16px; font-weight:750; }
+.install-banner-copy span { color:var(--muted); font-size:13px; line-height:1.45; }
+.install-dialog-body { display:grid; min-width:0; gap:16px; }
+.install-description {
+  margin:0; color:var(--muted); font-size:14px; font-weight:400; line-height:1.7;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+.install-steps { display:grid; gap:14px; margin:0; padding:0; list-style:none; }
+.install-steps[hidden] { display:none; }
+.install-step { display:grid; grid-template-columns:28px minmax(0, 1fr); align-items:start; gap:10px; }
+.install-step-number {
+  display:grid; place-items:center; width:28px; height:28px; border-radius:50%;
+  background:#eef2ff; color:var(--primary-dark);
+  font-size:13px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums;
+}
+.install-step-copy { min-width:0; padding-top:2px; font-size:14px; line-height:1.65; word-break:keep-all; overflow-wrap:anywhere; }
+.install-step-copy strong { color:var(--primary-dark); font-weight:700; }
+.install-step-copy p { margin:4px 0 0; color:var(--muted); font-size:13px; line-height:1.65; }
+.install-step-copy svg { display:inline-block; width:17px; height:17px; margin-inline:2px; vertical-align:-3px; }
+.install-copy-row {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px;
+  padding-block:12px; border-block:1px solid var(--border);
+}
+.install-copy-row[hidden] { display:none; }
+.install-url {
+  flex:1 1 130px; min-width:0; min-height:44px; padding:8px 10px;
+  border:1px solid var(--border); border-radius:10px; background:var(--bg);
+  color:var(--text); font-size:16px; line-height:1.5; user-select:all;
+}
+.install-dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.install-primary, .install-secondary {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-width:44px; min-height:44px; padding:11px 14px;
+  border-radius:10px; font-size:14px; font-weight:650; line-height:1.45; text-align:center;
+}
+.install-primary[hidden], .install-secondary[hidden] { display:none; }
+.install-primary { flex:1 1 100%; border:1px solid var(--primary); background:var(--primary); color:#fff; }
+.install-primary:hover, .install-primary:focus-visible { background:var(--primary-dark); border-color:var(--primary-dark); }
+.install-secondary { border:1px solid var(--border); background:#fff; color:var(--primary-dark); }
+.install-secondary:hover, .install-secondary:focus-visible { background:#eef2ff; }
+.install-dialog-actions > .install-secondary { flex:1 1 0; }
+.install-status { margin:0; color:var(--primary-dark); font-size:13px; font-weight:600; line-height:1.65; word-break:keep-all; }
+.install-status[hidden] { display:none; }
+.install-note { margin:0; color:var(--muted); font-size:12px; line-height:1.7; word-break:keep-all; overflow-wrap:anywhere; }
+.install-dialog :is(button, a, input):focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+@media (max-width: 700px) {
+  .install-dialog-surface { padding:20px; }
+}
+@media (max-width: 420px) {
+  .hero-grid { gap:.65rem; }
+  .site-header h1 { font-size:clamp(1.65rem, 8vw, 4rem); }
+}
+@media (max-width: 360px) {
+  .install-trigger { flex-direction:column; gap:2px; padding:4px 7px; font-size:11px; line-height:1.25; }
+  .install-dialog { width:calc(100% - 1.5rem); }
+  .install-dialog-surface { gap:14px; padding:20px 16px; }
+  .install-dialog-heading h2 { font-size:20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .install-dialog, .install-trigger, .install-dialog * { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
 .daily-report .summary-grid { margin-bottom:.5rem; }
 .daily-report .summary-card small { font-size:.95rem; font-weight:600; }

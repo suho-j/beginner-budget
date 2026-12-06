@@ -242,6 +242,7 @@
         for(const id of removed)dispose(id);rows=rows.filter(r=>!removed.has(r.event_id));selectedId=null;render();
         say(result.data?.already_recorded?'이미 반영된 알림이에요.':decision.action==='link'?'주문 내용을 결제에 연결했어요. 중복 지출은 만들지 않았어요.':decision.include_balance&&!result.data?.balance_applied?'반영했어요. 잔액은 더 최근에 확인한 금액을 유지했어요.':'반영했어요. 다음 내역을 확인해 주세요.');
         if(['expense','income','link'].includes(decision.action))document.dispatchEvent(new Event('budget:phone-recorded'));
+        if(['expense','income'].includes(decision.action)&&!result.data?.already_recorded&&window.BudgetPush&&typeof window.BudgetPush.notifyNewTransaction==='function'){window.BudgetPush.notifyNewTransaction({id:result.data?.transaction_id||row.event_id,date:decision.date,type:decision.action,category:decision.category,amount:decision.amount,memo:decision.memo},{source:'phone'});}
       }catch(error){if(own===generation){if(error.code==='40001')document.dispatchEvent(new Event('budget:phone-recorded'));say(error.code==='40001'?'연결할 결제가 변경됐어요. 결제 다시 찾기를 눌러 확인해 주세요.':error.code==='PGRST202'?'서버 연결 기능을 준비 중이에요. 입력은 유지했어요.':'반영을 확인하지 못했어요. 입력과 첨부를 유지했으니 다시 시도해 주세요.');}}
       finally{busy=false;controls();if(own===generation)refresh(true);}
     });
