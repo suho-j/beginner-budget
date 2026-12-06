@@ -89,12 +89,12 @@ function formatWon(amount) {
   return Number(amount || 0).toLocaleString('ko-KR') + '원';
 }
 
-export function buildTransactionNotification(input = {}) {
+export function buildTransactionNotification(input = {}, extras = {}) {
   const source = typeof input.source === 'string' ? input.source : 'manual';
   if (source === 'test' || input.test === true) {
     return {
-      title: '처음 가계부 알림 확인',
-      body: '이 기기에서 새 내역 푸시 알림을 받을 수 있어요.',
+      title: '스타벅스 6,500원',
+      body: '테스트 알림 · 새 내역이 생기면 이렇게 알려 드려요',
       url: './',
       tag: 'beginner-budget-test'
     };
@@ -115,23 +115,27 @@ export function buildTransactionNotification(input = {}) {
   const memo = typeof tx.memo === 'string' ? tx.memo.trim().slice(0, 80) : '';
   const id = typeof tx.id === 'string' ? tx.id.trim().slice(0, 80) : '';
 
-  let title;
-  if (source === 'recurring') {
-    title = '반복지출 기록';
-  } else if (source === 'phone') {
-    title = type === 'income' ? '알림 수입 반영' : '알림 지출 반영';
-  } else {
-    title = type === 'income' ? '새 수입 내역' : '새 지출 내역';
-  }
+  const where = memo || category || (type === 'income' ? '수입' : '지출');
+  const money = (type === 'income' ? '+' : '') + formatWon(amount);
+  const title = `${where} ${money}`.slice(0, 100);
 
   const parts = [];
-  if (memo) parts.push(memo);
-  if (category && category !== memo) parts.push(category);
-  parts.push(formatWon(amount));
+  if (category && category !== where) parts.push(category);
+  if (source === 'recurring') parts.push('반복지출 자동 기록');
+  else if (source === 'phone') parts.push('카드·결제 알림에서 기록');
+  else parts.push(type === 'income' ? '수입' : '지출');
+  const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof tx.date === 'string' ? tx.date.trim() : '');
+  if (dm) parts.push(`${Number(dm[2])}월 ${Number(dm[3])}일`);
+
+  let body = parts.join(' · ');
+  const balance = Number(extras && extras.accountBalance);
+  if (extras && extras.accountBalance !== null && extras.accountBalance !== undefined && Number.isFinite(balance)) {
+    body += `\n케이뱅크 잔액 ${formatWon(Math.round(balance))}`;
+  }
 
   return {
     title,
-    body: parts.join(' · ').slice(0, 200),
+    body: body.slice(0, 200),
     url: './',
     tag: id ? `tx-${id}` : `tx-${Date.now()}`
   };

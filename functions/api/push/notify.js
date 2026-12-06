@@ -80,6 +80,34 @@ async function fetchUserSubscriptions(token, supabaseUrl, supabaseAnonKey, fetch
   return Array.isArray(rows) ? rows : [];
 }
 
+const BALANCE_ENVIRONMENTS = new Set(['production', 'preview-v2']);
+const BALANCE_ACCOUNT_LABEL = '생활비 계좌';
+
+async function fetchLatestAccountBalance(token, environment, supabaseUrl, supabaseAnonKey, fetcher) {
+  if (!BALANCE_ENVIRONMENTS.has(environment)) return null;
+  const url =
+    `${supabaseUrl}/rest/v1/phone_account_balances?select=balance_amount` +
+    `&account_label=eq.${encodeURIComponent(BALANCE_ACCOUNT_LABEL)}` +
+    `&environment=eq.${encodeURIComponent(environment)}` +
+    '&order=captured_at.desc&limit=1';
+  try {
+    const res = await fetcher(url, {
+      method: 'GET',
+      headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!res.ok) {
+      await res.body?.cancel();
+      return null;
+    }
+    const rows = await res.json();
+    const value = Array.isArray(rows) && rows[0] ? Number(rows[0].balance_amount) : NaN;
+    return Number.isFinite(value) ? value : null;
+  } catch (_) {
+    return null; /* 잔액 조회 실패는 발송을 막지 않는다 */
+  }
+}
+
 async function deleteExpiredSubscription(token, endpoint, supabaseUrl, supabaseAnonKey, fetcher) {
   const url = `${supabaseUrl}/rest/v1/push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`;
   try {
@@ -148,6 +176,15 @@ export async function handleNotifyRequest(request, env = {}, fetcher = fetch) {
     subscriptions = await fetchUserSubscriptions(token, supabaseUrl, supabaseAnonKey, fetcher);
   } catch (_) {
     return json({ ok: false, error: '등록된 기기를 불러오지 못했어요.' }, 502);
+  }
+
+  const isTest = parsed.data.source === 'test' || parsed.data.test === true;
+  if (!isTest) {
+    const environment = typeof parsed.data.environment === 'string' ? parsed.data.environment : '';
+    const accountBalance = await fetchLatestAccountBalance(token, environment, supabaseUrl, supabaseAnonKey, fetcher);
+    if (accountBalance !== null) {
+      notification = buildTransactionNotification(parsed.data, { accountBalance });
+    }
   }
 
   let sent = 0;

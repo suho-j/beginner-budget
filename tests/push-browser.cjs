@@ -118,7 +118,7 @@ async function waitFor(fn, timeoutMs, label) {
     // 매니페스트 link와 실제 매니페스트 내용
     assert.equal(await evaluate("document.querySelector('link[rel=\"manifest\"]').getAttribute('href')"), 'manifest.webmanifest');
     const manifest = await evaluate("fetch('manifest.webmanifest').then((r) => r.json())");
-    assert.equal(manifest.name, '처음 가계부');
+    assert.equal(manifest.name, '가계부');
     assert.equal(manifest.display, 'standalone');
 
     // 서비스워커가 등록된다 (push.js init)
