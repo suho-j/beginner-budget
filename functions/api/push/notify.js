@@ -205,7 +205,7 @@ export async function handleNotifyRequest(request, env = {}, fetcher = fetch) {
     try {
       const pushReq = await buildPushRequest(notification, row, vapid, {
         ttl: 86400,
-        urgency: 'normal'
+        urgency: 'high'
       });
       const response = await fetcher(pushReq.endpoint, {
         method: 'POST',
