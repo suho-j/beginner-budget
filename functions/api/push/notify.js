@@ -196,6 +196,11 @@ export async function handleNotifyRequest(request, env = {}, fetcher = fetch) {
     ? (subscriptions.some(row => row && row.endpoint === deviceEndpoint) ? 'pending' : 'not_registered')
     : undefined;
   const mark = (row, value) => { if (deviceEndpoint && row && row.endpoint === deviceEndpoint) thisDevice = value; };
+  // 테스트 알림은 누른 기기에만 보낸다(다른 기기로 가지 않게).
+  const isTestRequest = parsed.data.source === 'test' || parsed.data.test === true;
+  if (isTestRequest) {
+    subscriptions = deviceEndpoint ? subscriptions.filter(row => row && row.endpoint === deviceEndpoint) : [];
+  }
 
   for (const row of subscriptions) {
     if (
