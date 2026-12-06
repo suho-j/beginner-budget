@@ -409,7 +409,7 @@
       } catch (_) { /* 이 기기 구독 조회 실패 시 전체 결과만 안내 */ }
       const result = await sendNotifyRequest({ source: 'test', test: true, deviceEndpoint });
       busy = false;
-      const summary = result.ok ? ` (등록 기기 ${result.total}대 중 ${result.sent}대 전송)` : '';
+      const summary = '';
       if (result.status === 401) {
         render('먼저 로그인해 주세요.');
       } else if (result.ok && !deviceEndpoint) {
