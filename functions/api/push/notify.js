@@ -191,6 +191,11 @@ export async function handleNotifyRequest(request, env = {}, fetcher = fetch) {
   let failed = 0;
   let expired = 0;
   const vapid = { subject, publicKey, privateKey };
+  const deviceEndpoint = typeof parsed.data.deviceEndpoint === 'string' ? parsed.data.deviceEndpoint : '';
+  let thisDevice = deviceEndpoint
+    ? (subscriptions.some(row => row && row.endpoint === deviceEndpoint) ? 'pending' : 'not_registered')
+    : undefined;
+  const mark = (row, value) => { if (deviceEndpoint && row && row.endpoint === deviceEndpoint) thisDevice = value; };
 
   for (const row of subscriptions) {
     if (
@@ -200,6 +205,7 @@ export async function handleNotifyRequest(request, env = {}, fetcher = fetch) {
       typeof row.auth !== 'string'
     ) {
       failed += 1;
+      mark(row, 'invalid');
       continue;
     }
     try {
@@ -217,14 +223,18 @@ export async function handleNotifyRequest(request, env = {}, fetcher = fetch) {
       await response.body?.cancel();
       if (response.status === 201 || response.status === 202) {
         sent += 1;
+        mark(row, 'sent');
       } else if (response.status === 404 || response.status === 410) {
         expired += 1;
+        mark(row, 'expired');
         await deleteExpiredSubscription(token, row.endpoint, supabaseUrl, supabaseAnonKey, fetcher);
       } else {
         failed += 1;
+        mark(row, `failed_${response.status}`);
       }
     } catch (_) {
       failed += 1;
+      mark(row, 'failed_network');
     }
   }
 
@@ -233,7 +243,8 @@ export async function handleNotifyRequest(request, env = {}, fetcher = fetch) {
     total: subscriptions.length,
     sent,
     failed,
-    expired
+    expired,
+    ...(thisDevice ? { thisDevice } : {})
   });
 }
 

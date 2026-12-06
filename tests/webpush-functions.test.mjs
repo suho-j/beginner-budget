@@ -278,13 +278,14 @@ async function run() {
       body: JSON.stringify({
         source: 'manual',
         environment: 'production',
+        deviceEndpoint: goodSub.endpoint,
         transaction: { id: 'tx-99', date: '2026-12-06', type: 'expense', category: '식비', amount: 8500, memo: '김밥' }
       })
     });
     const res = await handleNotifyRequest(req, env, mockFetch);
     assert.equal(res.status, 200);
     const body = await res.json();
-    assert.deepEqual(body, { ok: true, total: 2, sent: 1, failed: 0, expired: 1 });
+    assert.deepEqual(body, { ok: true, total: 2, sent: 1, failed: 0, expired: 1, thisDevice: 'sent' });
     assert.deepEqual(deletedEndpoints, [expiredSub.endpoint]);
     assert.deepEqual(deliveredPayloads, [
       { title: '김밥 8,500원', body: '식비 · 지출 · 12월 6일\n케이뱅크 잔액 1,234,000원', url: './', tag: 'tx-tx-99' }

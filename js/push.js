@@ -401,10 +401,27 @@
     busy = true;
     render('테스트 알림을 보내고 있어요…');
     try {
-      const result = await sendNotifyRequest({ source: 'test', test: true });
+      let deviceEndpoint = '';
+      try {
+        const registration = await navigatorRef.serviceWorker.getRegistration();
+        const current = registration ? await registration.pushManager.getSubscription() : null;
+        deviceEndpoint = current && typeof current.endpoint === 'string' ? current.endpoint : '';
+      } catch (_) { /* 이 기기 구독 조회 실패 시 전체 결과만 안내 */ }
+      const result = await sendNotifyRequest({ source: 'test', test: true, deviceEndpoint });
       busy = false;
+      const summary = result.ok ? ` (등록 기기 ${result.total}대 중 ${result.sent}대 전송)` : '';
       if (result.status === 401) {
         render('먼저 로그인해 주세요.');
+      } else if (result.ok && !deviceEndpoint) {
+        render('이 기기는 푸시 등록이 안 돼 있어요. 폰 푸시를 다시 켜 주세요.' + summary);
+      } else if (result.ok && result.thisDevice === 'not_registered') {
+        render('이 기기 등록 정보가 서버에 없어요. 폰 푸시를 껐다가 다시 켜 주세요.' + summary);
+      } else if (result.ok && result.thisDevice === 'expired') {
+        render('이 기기 등록이 만료돼 지웠어요. 폰 푸시를 다시 켜 주세요.' + summary);
+      } else if (result.ok && typeof result.thisDevice === 'string' && result.thisDevice !== 'sent') {
+        render('이 기기로 보내지 못했어요 (' + result.thisDevice + '). 폰 푸시를 다시 켜 주세요.' + summary);
+      } else if (result.ok && result.thisDevice === 'sent') {
+        render('이 기기로 테스트 알림을 보냈어요. 알림이 안 보이면 폰 설정에서 브라우저 앱 알림과 배터리 제한(제한 없음)을 확인해 주세요.' + summary);
       } else if (result.ok && result.sent > 0) {
         render('테스트 알림을 보냈어요. 잠시 뒤 기기 알림을 확인해 주세요.');
       } else if (result.ok && result.total === 0) {
