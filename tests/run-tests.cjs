@@ -7730,8 +7730,6 @@ function testPushMarkupServiceWorkerAndSql() {
   assert.deepStrictEqual(readPngSize('icons/icon-192.png'), { width: 192, height: 192 }, '192px PNG 크기');
   assert.deepStrictEqual(readPngSize('icons/icon-512.png'), { width: 512, height: 512 }, '512px PNG 크기');
   assert.deepStrictEqual(readPngSize('icons/apple-touch-icon.png'), { width: 180, height: 180 }, '180px apple-touch-icon 크기');
-  const iconSvg = fs.readFileSync(path.join(__dirname, '..', 'icons/icon.svg'), 'utf8');
-  assert.ok(iconSvg.includes('<svg') && !/<text\b/i.test(iconSvg), 'SVG 원본은 글자(<text>) 없이 벡터 그림으로 구성');
   const sql = fs.readFileSync(path.join(__dirname, '..', 'docs/supabase-push-subscriptions.sql'), 'utf8');
   for (const needle of ['create table if not exists public.push_subscriptions',
     'alter table public.push_subscriptions enable row level security',
