@@ -4,28 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>처음 가계부</title>
-  <link rel="icon" href="data:,">
-  <meta name="theme-color" content="#2457d6">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <meta name="theme-color" content="#f8f5f1">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="가계부">
   <meta name="application-name" content="가계부">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=20261206-pwa-push">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/style.css?v=20261206-design-polish">
 </head>
 <body id="top">
   <a class="skip-link" href="#main-content">본문으로 바로가기</a>
   <header class="site-header">
     <div class="container hero-grid">
-      <div>
-        <p class="eyebrow">입문자용 정적 가계부</p>
-        <h1>처음 가계부</h1>
-        <p class="lead">가입 없이 오늘의 수입과 지출을 기록하고, 이번 달 돈 흐름을 한눈에 확인하세요.</p>
+      <div class="brand-lockup">
+        <img class="brand-mark" src="icons/icon-192.png" alt="" width="40" height="40">
+        <div class="brand-copy">
+          <h1>처음 가계부</h1>
+          <p class="lead">수입·지출과 이번 달 예산</p>
+        </div>
       </div>
       <div class="header-actions">
         <button id="install-trigger" type="button" class="install-trigger" aria-label="앱으로 쓰기, 홈 화면에 추가" aria-haspopup="dialog" aria-controls="install-dialog">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
@@ -33,7 +36,10 @@
           <span>앱으로 쓰기</span>
         </button>
         <button id="notification-button" type="button" class="header-notification" aria-label="알림" aria-haspopup="true" aria-expanded="false" aria-controls="notification-panel">
-          <span aria-hidden="true">🔔</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+          </svg>
           <span id="notification-count" class="notification-badge" hidden>0</span>
         </button>
         <button id="cloud-logout-button" type="button" class="header-logout" hidden>로그아웃</button>
@@ -75,10 +81,16 @@
   </div>
   <section class="container month-toolbar" aria-labelledby="month-toolbar-title">
     <h2 id="month-toolbar-title" class="visually-hidden">조회 월 선택</h2>
-    <button id="month-previous" type="button" class="secondary" aria-label="이전 달 보기">← 이전 달</button>
+    <button id="month-previous" type="button" class="secondary month-nav-btn" aria-label="이전 달 보기">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      <span>이전 달</span>
+    </button>
     <label class="month-picker" for="filter-month"><span>조회 월</span><input id="filter-month" name="filterMonth" type="month"></label>
     <button id="month-current" type="button" class="secondary">이번 달</button>
-    <button id="month-next" type="button" class="secondary" aria-label="다음 달 보기">다음 달 →</button>
+    <button id="month-next" type="button" class="secondary month-nav-btn" aria-label="다음 달 보기">
+      <span>다음 달</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
     <p id="selected-month-label" class="muted" aria-live="polite">선택한 달 기준</p>
   </section>
 
@@ -181,7 +193,7 @@
     <section id="daily-report-card" class="panel daily-report" aria-labelledby="daily-report-title" tabindex="-1">
       <div class="section-heading section-heading-spread">
         <h2 id="daily-report-title">오늘의 리포트</h2>
-        <p id="daily-report-period" class="hint">기간을 불러오고 있어요.</p>
+        <p id="daily-report-period" class="hint">기간 불러오는 중</p>
       </div>
       <div class="summary-grid" aria-live="polite">
         <article class="summary-card expense-card">
@@ -287,7 +299,7 @@
       <p class="hint">예정 금액은 실제 사용액에 포함되지 않아요.</p>
       <div id="recurring-upcoming-empty" class="empty-state">
         <strong>이 기간에 예정된 반복 지출이 없어요.</strong>
-        <p>설정에서 월세나 구독료처럼 반복되는 지출을 추가해 보세요.</p>
+        <p>설정 탭에서 월세나 구독료를 등록할 수 있어요.</p>
       </div>
       <ul id="recurring-upcoming-list" class="recurring-list"></ul>
     </section>
@@ -316,7 +328,7 @@
         <div class="field">
           <label for="tx-amount">금액</label>
           <input id="tx-amount" name="amount" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="예: 12,000" required aria-describedby="amount-help form-message">
-          <small id="amount-help" class="hint">숫자만 입력하거나 쉼표를 넣어도 됩니다. 예: 12,000</small>
+          <small id="amount-help" class="hint">쉼표는 넣어도 되고 빼도 돼요.</small>
         </div>
         <div class="field full">
           <label for="tx-memo">메모 <span class="optional">선택</span></label>
@@ -365,7 +377,7 @@
       </div>
       <div id="empty-state" class="empty-state">
         <strong>아직 표시할 내역이 없어요.</strong>
-        <p>수입이나 지출을 추가하거나 샘플 데이터를 채워 사용법을 확인해 보세요.</p>
+        <p>내역을 추가하거나 설정에서 샘플을 채울 수 있어요.</p>
       </div>
       <ul id="transaction-list" class="transaction-list"></ul>
     </section>
@@ -395,7 +407,7 @@
         <div class="field grow">
           <label for="month-start-day">월 시작일</label>
           <input id="month-start-day" name="monthStartDay" type="number" inputmode="numeric" min="1" max="31" step="1" required aria-describedby="month-start-help month-start-message">
-          <small id="month-start-help" class="hint">예: 1일이면 매월 1일~말일, 25일이면 25일~다음달 24일로 계산해요.</small>
+          <small id="month-start-help" class="hint">1일이면 1일~말일, 25일이면 25일~다음 달 24일로 계산해요.</small>
         </div>
         <button id="month-start-save" type="submit" data-cloud-write>시작일 저장</button>
       </form>
@@ -404,7 +416,7 @@
         <div class="field grow">
           <label for="monthly-budget">선택한 월 지출 예산</label>
           <input id="monthly-budget" name="monthlyBudget" type="number" inputmode="numeric" min="1" step="1" required aria-describedby="budget-help budget-message">
-          <small id="budget-help" class="hint">월별 보기에서 선택한 달에만 적용됩니다. 예: 500000</small>
+          <small id="budget-help" class="hint">선택한 달에만 적용돼요.</small>
         </div>
         <button id="budget-save" type="submit" data-cloud-write>이번 기간 예산 저장</button>
       </form>
@@ -445,7 +457,7 @@
       <p id="recurring-template-message" class="message" role="status" aria-live="polite" tabindex="-1"></p>
       <div id="recurring-template-empty" class="empty-state">
         <strong>저장된 반복 지출이 없어요.</strong>
-        <p>매달 빠져나가는 비용을 먼저 하나 등록해 보세요.</p>
+        <p>매달 나가는 비용을 등록해 두세요.</p>
       </div>
       <ul id="recurring-template-list" class="recurring-list"></ul>
     </section>
@@ -571,7 +583,7 @@
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
-        <p id="install-dialog-description" class="install-description">아이콘 한 번으로 오늘의 수입·지출과 잔액을 바로 확인해요.</p>
+        <p id="install-dialog-description" class="install-description">홈 화면에서 바로 열어 수입·지출과 잔액을 확인해요.</p>
       </div>
       <div class="install-banner" aria-hidden="true">
         <img class="install-banner-icon" src="icons/icon-192.png" alt="" width="56" height="56">
@@ -605,7 +617,7 @@
   </dialog>
 
   <footer class="site-footer">
-    <div class="container">데이터는 Supabase에 저장됩니다. 로그인 전 변경은 새로고침하면 사라질 수 있으니 먼저 로그인하세요.</div>
+    <div class="container">데이터는 로그인 후 저장됩니다. 새로고침하면 로그인 전 입력은 사라져요.</div>
   </footer>
 
   <script src="js/storage.js?v=20261022-schedule"></script>
