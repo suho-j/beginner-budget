@@ -509,10 +509,10 @@
     window.addEventListener('pageshow', render);
 
     if (els.trigger) {
-      els.trigger.addEventListener('click', () => openDialog(els.trigger));
+      els.trigger.addEventListener('click', () => (deferredPrompt ? requestInstall() : openDialog(els.trigger)));
     }
     if (els.settingsButton) {
-      els.settingsButton.addEventListener('click', () => openDialog(els.settingsButton));
+      els.settingsButton.addEventListener('click', () => (deferredPrompt ? requestInstall() : openDialog(els.settingsButton)));
     }
     if (els.promptButton) {
       els.promptButton.addEventListener('click', requestInstall);

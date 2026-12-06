@@ -7716,7 +7716,8 @@ function testPushMarkupServiceWorkerAndSql() {
   assert.ok(sw.includes("addEventListener('notificationclick'"), 'sw notificationclick 핸들러');
   assert.ok(!sw.includes('caches.open') && !sw.includes('cache.add'), 'sw는 캐시를 쓰지 않아야 해요');
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
-  assert.strictEqual(manifest.name, '처음 가계부');
+  assert.strictEqual(manifest.name, '가계부');
+  assert.strictEqual(manifest.short_name, '가계부');
   assert.strictEqual(manifest.display, 'standalone');
   assert.ok(manifest.icons.some((icon) => icon.sizes === '192x192' && icon.purpose.split(/\s+/).includes('any')), '192 any 아이콘');
   assert.ok(manifest.icons.some((icon) => icon.sizes === '192x192' && icon.purpose.split(/\s+/).includes('maskable')), '192 maskable 아이콘');
