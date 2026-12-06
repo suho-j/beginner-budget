@@ -147,6 +147,7 @@
     if (!type || !Number.isFinite(amount) || amount < 1) return null;
     return {
       source: typeof options.source === 'string' && options.source ? options.source : 'manual',
+      environment: window.BudgetCloud && window.BudgetCloud.ENVIRONMENT ? window.BudgetCloud.ENVIRONMENT.name : '',
       transaction: {
         id: typeof transaction.id === 'string' ? transaction.id : '',
         date: typeof transaction.date === 'string' ? transaction.date : '',

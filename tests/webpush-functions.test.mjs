@@ -96,28 +96,39 @@ async function run() {
       source: 'manual',
       transaction: { id: 'tx-1', type: 'expense', category: '식비', amount: 12000, memo: '점심 김치찌개' }
     }),
-    { title: '새 지출 내역', body: '점심 김치찌개 · 식비 · 12,000원', url: './', tag: 'tx-tx-1' }
+    { title: '점심 김치찌개 12,000원', body: '식비 · 지출', url: './', tag: 'tx-tx-1' }
   );
   assert.deepEqual(
     buildTransactionNotification({
       source: 'manual',
       transaction: { id: 'tx-2', type: 'income', category: '급여', amount: 3000000, memo: '' }
     }),
-    { title: '새 수입 내역', body: '급여 · 3,000,000원', url: './', tag: 'tx-tx-2' }
+    { title: '급여 +3,000,000원', body: '수입', url: './', tag: 'tx-tx-2' }
   );
   assert.deepEqual(
     buildTransactionNotification({
       source: 'recurring',
       transaction: { id: 'rec-1', type: 'expense', category: '주거', amount: 500000, memo: '월세' }
     }),
-    { title: '반복지출 기록', body: '월세 · 주거 · 500,000원', url: './', tag: 'tx-rec-1' }
+    { title: '월세 500,000원', body: '주거 · 반복지출 자동 기록', url: './', tag: 'tx-rec-1' }
   );
   assert.deepEqual(
     buildTransactionNotification({
       source: 'phone',
       transaction: { id: 'ph-1', type: 'expense', category: '생활비', amount: 24900, memo: '쿠팡' }
     }),
-    { title: '알림 지출 반영', body: '쿠팡 · 생활비 · 24,900원', url: './', tag: 'tx-ph-1' }
+    { title: '쿠팡 24,900원', body: '생활비 · 카드·결제 알림에서 기록', url: './', tag: 'tx-ph-1' }
+  );
+  assert.equal(
+    buildTransactionNotification({ source: 'manual', transaction: { id: 'd', date: '2026-12-06', type: 'expense', category: '카페', amount: 6500, memo: '스타벅스' } }).body,
+    '카페 · 지출 · 12월 6일'
+  );
+  assert.equal(
+    buildTransactionNotification(
+      { source: 'phone', transaction: { id: 'k', type: 'expense', category: '생활비', amount: 24900, memo: '쿠팡' } },
+      { accountBalance: 1234000 }
+    ).body,
+    '생활비 · 카드·결제 알림에서 기록\n케이뱅크 잔액 1,234,000원'
   );
   assert.equal(buildTransactionNotification({ source: 'test' }).tag, 'beginner-budget-test');
   assert.throws(() => buildTransactionNotification({ transaction: { type: 'expense', amount: 0 } }));
@@ -238,6 +249,11 @@ async function run() {
           { status: 200 }
         );
       }
+      if (String(url).includes('/rest/v1/phone_account_balances?')) {
+        assert.equal(init.headers.Authorization, `Bearer ${validToken}`);
+        assert.ok(String(url).includes('environment=eq.production'));
+        return new Response(JSON.stringify([{ balance_amount: 1234000 }]), { status: 200 });
+      }
       if (String(url).includes('/rest/v1/push_subscriptions?endpoint=eq.') && init.method === 'DELETE') {
         deletedEndpoints.push(decodeURIComponent(String(url).split('endpoint=eq.')[1]));
         return new Response('', { status: 204 });
@@ -261,6 +277,7 @@ async function run() {
       },
       body: JSON.stringify({
         source: 'manual',
+        environment: 'production',
         transaction: { id: 'tx-99', date: '2026-12-06', type: 'expense', category: '식비', amount: 8500, memo: '김밥' }
       })
     });
@@ -270,7 +287,7 @@ async function run() {
     assert.deepEqual(body, { ok: true, total: 2, sent: 1, failed: 0, expired: 1 });
     assert.deepEqual(deletedEndpoints, [expiredSub.endpoint]);
     assert.deepEqual(deliveredPayloads, [
-      { title: '새 지출 내역', body: '김밥 · 식비 · 8,500원', url: './', tag: 'tx-tx-99' }
+      { title: '김밥 8,500원', body: '식비 · 지출 · 12월 6일\n케이뱅크 잔액 1,234,000원', url: './', tag: 'tx-tx-99' }
     ]);
   }
 
