@@ -7718,8 +7718,20 @@ function testPushMarkupServiceWorkerAndSql() {
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
   assert.strictEqual(manifest.name, '처음 가계부');
   assert.strictEqual(manifest.display, 'standalone');
-  assert.ok(manifest.icons.some((icon) => icon.sizes === '192x192'), '192 아이콘');
-  assert.ok(manifest.icons.some((icon) => icon.sizes === '512x512'), '512 아이콘');
+  assert.ok(manifest.icons.some((icon) => icon.sizes === '192x192' && icon.purpose.split(/\s+/).includes('any')), '192 any 아이콘');
+  assert.ok(manifest.icons.some((icon) => icon.sizes === '192x192' && icon.purpose.split(/\s+/).includes('maskable')), '192 maskable 아이콘');
+  assert.ok(manifest.icons.some((icon) => icon.sizes === '512x512' && icon.purpose.split(/\s+/).includes('any')), '512 any 아이콘');
+  assert.ok(manifest.icons.some((icon) => icon.sizes === '512x512' && icon.purpose.split(/\s+/).includes('maskable')), '512 maskable 아이콘');
+  const readPngSize = (relPath) => {
+    const buf = fs.readFileSync(path.join(__dirname, '..', relPath));
+    assert.strictEqual(buf.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', relPath + ' PNG 시그니처');
+    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  };
+  assert.deepStrictEqual(readPngSize('icons/icon-192.png'), { width: 192, height: 192 }, '192px PNG 크기');
+  assert.deepStrictEqual(readPngSize('icons/icon-512.png'), { width: 512, height: 512 }, '512px PNG 크기');
+  assert.deepStrictEqual(readPngSize('icons/apple-touch-icon.png'), { width: 180, height: 180 }, '180px apple-touch-icon 크기');
+  const iconSvg = fs.readFileSync(path.join(__dirname, '..', 'icons/icon.svg'), 'utf8');
+  assert.ok(iconSvg.includes('<svg') && !/<text\b/i.test(iconSvg), 'SVG 원본은 글자(<text>) 없이 벡터 그림으로 구성');
   const sql = fs.readFileSync(path.join(__dirname, '..', 'docs/supabase-push-subscriptions.sql'), 'utf8');
   for (const needle of ['create table if not exists public.push_subscriptions',
     'alter table public.push_subscriptions enable row level security',
@@ -7822,7 +7834,7 @@ function testHomeBalanceTopAndInstallMarkup() {
   assert.ok(reportAt > balanceAt, '계좌 잔액이 오늘의 리포트보다 위에 있어야 해요');
   assert.ok(html.includes('생활비 계좌 잔액'), '잔액 라벨이 예산 잔액과 헷갈리지 않게 분명해야 해요');
   assert.ok(html.includes('id="account-observed-at"'), '마지막 확인 시각 요소가 있어야 해요');
-  assert.ok(html.includes('apple-touch-icon'), 'iOS 홈 화면 아이콘 링크가 있어야 해요');
+  assert.ok(html.includes('rel="apple-touch-icon"') && html.includes('icons/apple-touch-icon.png'), 'iOS 홈 화면 아이콘 링크가 180px apple-touch-icon을 가리켜야 해요');
   assert.ok(html.includes('js/install.js'), 'install.js 스크립트 태그');
   assert.ok(html.includes('id="install-trigger"'), '헤더에 앱으로 쓰기 버튼이 있어야 해요');
   assert.ok(html.includes('앱으로 쓰기'), '앱으로 쓰기 라벨이 있어야 해요');
