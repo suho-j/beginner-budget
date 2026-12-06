@@ -29,9 +29,9 @@
     }
   ],
   "lang": "ko",
-  "name": "처음 가계부",
+  "name": "가계부",
   "scope": ".",
-  "short_name": "처음 가계부",
+  "short_name": "가계부",
   "start_url": ".",
   "theme_color": "#2457d6"
 }
