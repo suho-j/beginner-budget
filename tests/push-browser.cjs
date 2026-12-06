@@ -173,13 +173,50 @@ async function waitFor(fn, timeoutMs, label) {
       assert.ok(synced, '클릭 뒤에도 두 인스턴스 표시가 같아야 해요');
     }
 
-    // 모바일 360px에서 가로 넘침 없음
-    await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
-    assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, '360px 가로 넘침 없음');
+    // 모바일 360px·320px에서 헤더 앱으로 쓰기 버튼 및 설치 모달 동작·가로 넘침 없음
+    assert.equal(await evaluate("document.getElementById('install-trigger').hidden"), false, '헤더 앱으로 쓰기 버튼이 보여야 해요');
+    assert.match(await evaluate("document.getElementById('install-trigger').textContent"), /앱으로 쓰기/);
+    await evaluate("document.getElementById('install-trigger').click()");
+    assert.equal(await evaluate("document.getElementById('install-dialog').open"), true, '설치 안내 모달이 열려야 해요');
+    assert.match(await evaluate("document.getElementById('install-dialog-title').textContent"), /홈 화면에 처음 가계부 추가/);
+    const hasInitialPrompt = await evaluate("!document.querySelector('#install-dialog [data-install-prompt-button]').hidden");
+    const stepCount = await evaluate("document.querySelectorAll('#install-dialog [data-install-steps] .install-step').length");
+    assert.ok(hasInitialPrompt || stepCount >= 2, '바로 설치 버튼 또는 기기별 설치 단계가 표시돼야 해요');
+
+    for (const width of [360, 320]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: true });
+      assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, width + 'px 모달 열림 가로 넘침 없음');
+    }
+
+    await evaluate("document.querySelector('#install-dialog [data-install-close-action]').click()");
+    assert.equal(await evaluate("document.getElementById('install-dialog').open"), false, '나중에 버튼으로 모달이 닫혀야 해요');
+
+    // beforeinstallprompt 이벤트 수신 시 바로 설치 버튼으로 전환되고, 취소 후 수동 설치 단계로 복귀한다
+    await evaluate(`(() => {
+      const ev = new Event('beforeinstallprompt', { cancelable: true });
+      ev.prompt = async () => {};
+      ev.userChoice = Promise.resolve({ outcome: 'dismissed' });
+      window.dispatchEvent(ev);
+    })()`);
+    await evaluate("document.getElementById('install-trigger').click()");
+    assert.equal(await evaluate("document.querySelector('#install-dialog [data-install-prompt-button]').hidden"), false, 'beforeinstallprompt 후 바로 설치 버튼이 보여야 해요');
+    await evaluate("document.querySelector('#install-dialog [data-install-prompt-button]').click()");
+    const dismissedText = await waitFor(async () => {
+      const text = await evaluate("document.querySelector('#install-dialog [data-install-dialog-status]').textContent");
+      return text && text.includes('취소') ? text : null;
+    }, 5000, 'dismissed status');
+    assert.match(dismissedText, /취소/);
+    assert.ok(await evaluate("document.querySelectorAll('#install-dialog [data-install-steps] .install-step').length >= 2"), '프롬프트 소비 뒤에는 기기별 설치 단계가 보여야 해요');
+    await evaluate("document.querySelector('#install-dialog [data-install-close-action]').click()");
+
+    for (const width of [360, 320]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: true });
+      assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, width + 'px 가로 넘침 없음');
+    }
 
     assert.deepEqual(errors, [], '콘솔/페이지 에러가 없어야 해요: ' + errors.join(' | '));
     ws.close();
-    console.log('PASS: manifest, service worker registration, push toggle/status, 360px, no console errors');
+    console.log('PASS: manifest, service worker registration, install button/modal, push toggle/status, 320/360px, no console errors');
   } finally {
     chrome.kill('SIGKILL');
     server.close();

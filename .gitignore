@@ -1,4 +1,6 @@
 .superpowers/
 .worktrees/
 .tmp/
+.dev.vars
+.wrangler/
 supabase/.temp/

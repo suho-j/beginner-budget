@@ -79,6 +79,37 @@ assert.equal(typeof P.isMissingTableError, 'function');
   assert.equal(off.status, 'off');
   assert.equal(off.buttonLabel, '폰 푸시 켜기');
   assert.equal(off.buttonDisabled, false);
+
+  const mismatch = P.describePushState({ supported: true, permission: 'granted', subscribed: false, keyMismatch: true });
+  assert.equal(mismatch.status, 'resubscribe');
+  assert.equal(mismatch.buttonLabel, '폰 푸시 다시 켜기');
+  assert.equal(mismatch.buttonDisabled, false);
+}
+
+// --- subscriptionMatchesKey: VAPID 공개키 불일치 판별 ---
+{
+  const currentBytes = P.urlBase64ToUint8Array(P.VAPID_PUBLIC_KEY);
+  const oldKey = 'BDCaWUK3gE-_ZLalN0fs7wEjjqrHXjRuWE8DHb_qcoeUVYXYCh5ZX2kUR1YV_qwIlfJgNlOsGzAKylTuWCy4l3A';
+  const oldBytes = P.urlBase64ToUint8Array(oldKey);
+
+  assert.equal(P.subscriptionMatchesKey({ options: { applicationServerKey: currentBytes.buffer } }, P.VAPID_PUBLIC_KEY), true);
+  assert.equal(P.subscriptionMatchesKey({ options: { applicationServerKey: oldBytes.buffer } }, P.VAPID_PUBLIC_KEY), false);
+  assert.equal(P.subscriptionMatchesKey({ options: {} }, P.VAPID_PUBLIC_KEY), true, 'applicationServerKey 미노출 브라우저는 호환 처리');
+  assert.equal(P.subscriptionMatchesKey(null, P.VAPID_PUBLIC_KEY), false);
+}
+
+// --- buildNotifyPayload: 새 거래 푸시 요청 본문 ---
+{
+  const payload = P.buildNotifyPayload(
+    { id: 'tx-10', date: '2026-12-06', type: 'expense', category: '식비', amount: 12000, memo: '점심' },
+    { source: 'manual' }
+  );
+  assert.deepEqual(JSON.parse(JSON.stringify(payload)), {
+    source: 'manual',
+    transaction: { id: 'tx-10', date: '2026-12-06', type: 'expense', category: '식비', amount: 12000, memo: '점심' }
+  });
+  assert.equal(P.buildNotifyPayload({ type: 'other', amount: 1000 }), null);
+  assert.equal(P.buildNotifyPayload({ type: 'expense', amount: 0 }), null);
 }
 
 // --- isMissingTableError: SQL 미실행(테이블 없음) 판별 ---

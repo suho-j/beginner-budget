@@ -1,5 +1,14 @@
 # 개선 진단 및 반복 로그
 
+## 2026-12-06 · 아이랑픽 스타일 웹앱 등록(PWA 설치) 버튼 + 새 내역 추가 시 Web Push 발송 (브랜치 feature/pwa-install-and-new-entry-push)
+
+- 범위: feature 브랜치 PR + Cloudflare Pages 브랜치 미리보기 검증(master 병합은 검수 후 진행).
+- 웹앱 등록(PWA 설치) 버튼: 아이랑픽(`airangpick`) 스타일을 참고해 헤더 오른쪽 상단에 `앱으로 쓰기` 버튼(`#install-trigger`)과 설치 안내 모달(`#install-dialog`)을 추가했다. `beforeinstallprompt` 지원 환경에서는 원탭 설치 버튼을, iOS Safari·비-Safari iOS·삼성 인터넷·Android Chrome·카카오톡/인스타/네이버 인앱 브라우저·macOS Safari·데스크톱에서는 기기별 맞춤 단계 안내와 주소 복사 행을 표시한다. standalone 실행 중이거나 `appinstalled` 이후에는 자동으로 숨기며, 설정 탭 버튼도 같은 모달로 연결했다.
+- 새 내역 추가 시 푸시 알림: 무빌드 정적 앱 구조를 유지하면서 Cloudflare Pages Functions(`functions/_lib/webpush.js`, `functions/api/push/config.js`, `functions/api/push/notify.js`)를 추가했다. 외부 패키지 없이 순수 WebCrypto로 RFC 8291(`aes128gcm`) 암호화와 RFC 8292(VAPID ES256) 서명을 구현했고, 기존 Supabase `push_subscriptions` 테이블(RLS)을 사용자 본인의 Supabase JWT로 검증·조회해 발송한다. 만료 구독(404/410)은 본인 JWT로 자동 정리한다.
+- VAPID 키 전환 및 재구독: 새 VAPID 키쌍을 생성해 `ggbook`·`beginner-budget` 두 Cloudflare Pages 프로젝트(production/preview)의 시크릿으로 등록했다(개인키는 저장소/로그 미노출). `js/push.js`는 `/api/push/config`에서 공개키를 확인하고, 기존 브라우저 구독의 `applicationServerKey`가 새 공개키와 다르면(`subscriptionMatchesKey`) 불일치를 감지해 로그인·권한 허용 상태에서 자동 재구독하거나 `폰 푸시 다시 켜기`로 안전하게 교체한다.
+- 발송 연결: 직접 거래 입력(`handleTransactionSubmit`), 반복지출 확정(`handleRecurringConfirmSubmit`), 휴대폰 알림 거래 반영(`js/phone-review-ui.js`), 푸시 컨트롤의 `테스트 알림` 버튼에서 `/api/push/notify`를 호출한다. 푸시 실패가 거래 저장을 막지 않도록 비동기 분리했다.
+- 검증: `node --check` 전체 JS, `node tests/run-tests.cjs`(102개), `node tests/push.test.cjs`, `node tests/webpush-functions.test.mjs`(RFC 8291 암복호화·RFC 8292 서명 검증·403/401/503/410 정리), `@block65/webcrypto-web-push` 상호 운용 교차검증, `wrangler pages dev` 로컬 Functions 스모크, 헤드리스 Chromium(`tests/push-browser.cjs`, `tests/notifications-browser.cjs`) 320/360px·모달·SW·콘솔 에러 0건을 확인했다.
+
 ## 2026-11-02 · 폰 푸시 버튼 위치 개선 — 패널 상단 + 설정 탭 (브랜치 feature/push-button-placement)
 
 - 범위: PR까지만. 머지·배포는 사용자 승인 후 별도 단계. 기존에는 '폰 푸시 켜기'가 알림 패널의 알림 목록 맨 아래에만 있어, 폰에서 목록을 끝까지 스크롤해야 찾을 수 있었다.
